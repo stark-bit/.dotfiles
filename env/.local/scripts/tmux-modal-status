@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Print modal sessions for each window's pane dirs.
+# Args: session_name
+
+sess=${1:-}
+case "$sess" in
+  "" | *-modal) exit 0 ;;
+esac
+
+out=""
+seen=""
+while IFS=$'\t' read -r win path; do
+  name=${path%/}
+  name=${name##*/}
+  name=${name#.}
+  [ -z "$name" ] && continue
+  modal="$name-modal"
+  case "$seen" in *"|$win:$modal|"*) continue ;; esac
+  seen="$seen|$win:$modal|"
+  tmux has-session -t "=$modal" 2>/dev/null || continue
+  bg="#e07840"
+  mark=""
+  att=$(tmux list-sessions -F '#{session_name} #{session_attached}' | awk -v m="$modal" '$1 == m {print $2}')
+  if [ "${att:-0}" -gt 0 ]; then
+    bg="#9ece6a"
+    mark="● "
+  fi
+  out="$out#[fg=#1d202f,bg=$bg,bold] $mark$win $modal #[default] "
+done < <(tmux list-panes -s -t "=$sess" -F '#{window_index}	#{pane_current_path}')
+
+printf '%s' "$out"

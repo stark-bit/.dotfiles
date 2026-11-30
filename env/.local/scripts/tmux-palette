@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Fuzzy-pick a tmux command, then edit and run it.
+# Args: client session_id window_index pane_index
+
+client=${1:-}
+sess=${2:-}
+win=${3:-}
+pane=${4:-}
+tmp=$(mktemp)
+trap 'rm -f "$tmp"' EXIT
+
+tmux display-popup -c "$client" -E -w 70% -h 60% \
+  "{ echo 'reorder  (custom) renumber windows'; tmux list-commands -F '#{command_list_name} #{command_list_usage}'; } | fzf --prompt='tmux> ' --bind 'tab:transform-query(echo {1})' > '$tmp'"
+
+line=$(cat "$tmp")
+cmd=${line%% *}
+[ -z "$cmd" ] && exit 0
+
+# Custom commands.
+if [ "$cmd" = "reorder" ]; then
+  tmux move-window -r -t "$sess"
+  tmux display-message -c "$client" "Windows renumbered"
+  exit 0
+fi
+
+# Prefill an explicit -t target from the usage text.
+prefill="$cmd "
+case "$line" in
+  *"-t target-session"*) prefill="$cmd -t '$sess' " ;;
+  *"-t target-window"*) prefill="$cmd -t '$sess:$win' " ;;
+  *"-t target-pane"*) prefill="$cmd -t '$sess:$win.$pane' " ;;
+esac
+
+tmux command-prompt -t "$client" -I "$prefill" "%%"

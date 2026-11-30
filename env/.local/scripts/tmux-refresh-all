@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Redraw the status line on every client.
+
+tmux list-clients -F '#{client_name}' | while read -r c; do
+  tmux refresh-client -S -t "$c"
+done

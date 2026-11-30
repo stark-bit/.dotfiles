@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Cycle main sessions, skipping *-modal.
+# Args: next|prev current_session client
+
+dir=${1:-next}
+cur=${2:-}
+client=${3:-}
+
+case "$cur" in *-modal) exit 0 ;; esac
+
+names=()
+while IFS= read -r n; do
+  names+=("$n")
+done < <(tmux list-sessions -F '#{session_name}' | grep -v -- '-modal$' | sort)
+
+count=${#names[@]}
+[ "$count" -lt 2 ] && exit 0
+
+idx=0
+for i in "${!names[@]}"; do
+  [ "${names[$i]}" = "$cur" ] && idx=$i
+done
+
+if [ "$dir" = "prev" ]; then
+  idx=$(((idx - 1 + count) % count))
+else
+  idx=$(((idx + 1) % count))
+fi
+
+tmux switch-client -c "$client" -t "${names[$idx]}"
