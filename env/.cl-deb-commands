@@ -3,3 +3,4 @@ docker stats --no-stream  --format "table {{.Name}}t{{.Container}}t{{.CPUPerc}}t
 journalctl -f:::tail journal
 openssl rand -base64 32:::generate base64 crypto key
 npm install -g --ignore-scripts @earendil-works/pi-coding-agent:::install pi
+wl-paste | peek --stdin:::peek markdown from clipboard
