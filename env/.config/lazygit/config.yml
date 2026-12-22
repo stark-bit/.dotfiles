@@ -1,8 +1,11 @@
 git:
-  diffRenderers:
-    - command: delta --dark --paging=never --side-by-side
-    - name: delta (inline)
-      command: delta --dark --paging=never --no-gitconfig
+  pagers:
+    - colorArg: never
+      pager: delta --dark --paging=never --side-by-side
+      useConfig: false
+    - colorArg: never
+      pager: delta --dark --paging=never --no-gitconfig
+      useConfig: false
 gui:
   # DRACULA
   theme:
